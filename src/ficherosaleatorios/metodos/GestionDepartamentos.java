@@ -7,6 +7,7 @@ public class GestionDepartamentos {
 
     public static final int LONGITUD_MAXIMA = 15;
     public static final int TAMANO_REGISTRO = 64;
+    public static final int BYTES_NUM_DEP_Y_EMP = 2;
 
     public RandomAccessFile raf;
 
@@ -44,14 +45,11 @@ public class GestionDepartamentos {
 
     public boolean existeDepartamento(int numero) throws IOException {
         long desplazamiento = calculaDesplazamiento(numero);
-
         if (desplazamiento >= raf.length()) {
             return false;
         }
-
         raf.seek(desplazamiento);
         short numeroAlmacenado = raf.readShort();
-
         return numeroAlmacenado == numero;
     }
 
@@ -79,9 +77,50 @@ public class GestionDepartamentos {
             System.out.println(leeTexto());
             System.out.println(leeTexto());
             System.out.println(raf.readShort());
-
         }
     }
 
+    public void actualizaNumeroEmpleados(int numeroDep, int numeroEmp) throws IOException {
+        if (!existeDepartamento(numeroDep)) {
+            System.out.println("El departamento " + numeroDep + " no existe.");
+        } else if (numeroEmp > 32767 || numeroEmp < 0) {
+            System.out.println("No puede haber " + numeroEmp + "empleados.");
+        } else {
+            raf.seek(calculaDesplazamiento(numeroDep) + TAMANO_REGISTRO - BYTES_NUM_DEP_Y_EMP);
+            raf.writeShort(numeroEmp);
+        }
+    }
 
+    public void actualizaNombreLocalidad(int numeroDep, String nombreDep, String localidad) throws IOException {
+        nombreDep = nombreDep.trim();
+        localidad = localidad.trim();
+        if (!existeDepartamento(numeroDep)) {
+            System.out.println("El departamento " + numeroDep + " no existe.");
+        } else if (nombreDep.length() > LONGITUD_MAXIMA || localidad.length() > LONGITUD_MAXIMA || nombreDep.isBlank() || localidad.isBlank()) {
+            System.out.println("No se puede modificar el nombre del departamento, ni la localidad. (Máximo: " + LONGITUD_MAXIMA + " caracteres)");
+        } else {
+            raf.seek(calculaDesplazamiento(numeroDep) + BYTES_NUM_DEP_Y_EMP);
+            raf.writeChars(rellenaTexto(nombreDep));
+            raf.writeChars(rellenaTexto(localidad));
+        }
+    }
+
+    public void insertaDepartamento(short numeroDep, String nombreDep, String localidad, short numeroEmp) throws IOException {
+        nombreDep = nombreDep.trim();
+        localidad = localidad.trim();
+        if (numeroDep < 1) {
+            System.out.println("El número de departamento no puede ser menor que 1.");
+        } else if (numeroEmp < 0) {
+            System.out.println("El número de empleados no puede ser negativo.");
+        } else if (nombreDep.length() > LONGITUD_MAXIMA || localidad.length() > LONGITUD_MAXIMA || nombreDep.isBlank() || localidad.isBlank()) {
+            System.out.println("El nombre y la localidad deben tener entre 1 y " + LONGITUD_MAXIMA + " caracteres.");
+        } else if (existeDepartamento(numeroDep)) {
+            System.out.println("El departamento " + numeroDep + " ya existe.");
+        } else {
+
+
+            raf.seek();
+            escribeRegistro(numeroDep, nombreDep, localidad, numeroEmp);
+        }
+    }
 }

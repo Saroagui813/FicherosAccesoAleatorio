@@ -1,19 +1,14 @@
-package ficherosaleatorios;
-
-import org.iesalandalus.programacion.utilidades.Entrada;
+package ficherosaleatorios.metodos;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
 
 public class GestionDepartamentos {
 
-    public static void main(String[] args) {
-
-    }
     public static final int LONGITUD_MAXIMA = 15;
     public static final int TAMANO_REGISTRO = 64;
 
-    private RandomAccessFile raf;
+    public RandomAccessFile raf;
 
     public GestionDepartamentos() throws IOException {
         raf = new RandomAccessFile("AleatorioDepart.dat", "rw");
@@ -36,7 +31,7 @@ public class GestionDepartamentos {
         return sb.toString();
     }
 
-    private void escribirPosicionesNoUtilizadas() throws IOException {
+    public void escribirPosicionesNoUtilizadas() throws IOException {
         raf.writeShort(0);
         raf.writeChars(quinceGuiones());
         raf.writeChars(quinceGuiones());
@@ -67,16 +62,26 @@ public class GestionDepartamentos {
         raf.writeShort(empleados);
     }
 
+    public String leeTexto() throws IOException {
+        char[] texto = new char[LONGITUD_MAXIMA];
+        for (int i = 0; i < texto.length; i++) {
+            texto[i] = raf.readChar();
+        }
+        return new String(texto).trim();
+    }
+
     public void consultaDepartamento(int numero) throws IOException {
         if (!existeDepartamento(numero)) {
             System.out.println("El departamento " + numero + " no existe.");
         } else {
             raf.seek(calculaDesplazamiento(numero));
             System.out.println(raf.readShort());
-            System.out.println(raf.readUTF());
-            System.out.println(raf.readUTF());
+            System.out.println(leeTexto());
+            System.out.println(leeTexto());
             System.out.println(raf.readShort());
 
         }
     }
+
+
 }

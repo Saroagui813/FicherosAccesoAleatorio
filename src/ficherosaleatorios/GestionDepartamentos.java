@@ -7,6 +7,9 @@ import java.io.RandomAccessFile;
 
 public class GestionDepartamentos {
 
+    public static void main(String[] args) {
+
+    }
     public static final int LONGITUD_MAXIMA = 15;
     public static final int TAMANO_REGISTRO = 64;
 
@@ -65,8 +68,15 @@ public class GestionDepartamentos {
     }
 
     public void consultaDepartamento(int numero) throws IOException {
+        if (!existeDepartamento(numero)) {
+            System.out.println("El departamento " + numero + " no existe.");
+        } else {
+            raf.seek(calculaDesplazamiento(numero));
+            System.out.println(raf.readShort());
+            System.out.println(raf.readUTF());
+            System.out.println(raf.readUTF());
+            System.out.println(raf.readShort());
 
-
-        raf.seek(numero);
+        }
     }
 }

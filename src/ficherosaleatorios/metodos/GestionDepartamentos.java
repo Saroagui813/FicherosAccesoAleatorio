@@ -156,7 +156,14 @@ public class GestionDepartamentos {
         while (raf.getFilePointer() < raf.length()) {
             short numDep = raf.readShort();
             if (numDep > 0) {
-                consultaDepartamento(numDep);
+                String nombre = leeTexto();
+                String localidad = leeTexto();
+                short empleados = raf.readShort();
+
+                System.out.println("Departamento: " + numDep);
+                System.out.println("Nombre: " + nombre);
+                System.out.println("Localidad: " + localidad);
+                System.out.println("Empleados: " + empleados);
                 contador++;
             } else {
                 raf.skipBytes(TAMANO_REGISTRO - 2);
@@ -166,6 +173,26 @@ public class GestionDepartamentos {
             System.out.println("No hay departamentos.");
         } else {
             System.out.println("Contador de departamentos: " + contador);
+        }
+    }
+
+    public void inspeccionFisica() throws IOException {
+        int id = 0;
+        while (raf.getFilePointer() < raf.length()) {
+            raf.seek(calculaDesplazamiento(id++));
+            System.out.println("Posición: " + raf.getFilePointer());
+            System.out.println("Desplazamiento: " + calculaDesplazamiento(id));
+            System.out.println("Id según posición: " + id);
+            System.out.println("Id almacenamiento: " + id);
+            if (!existeDepartamento(id)) {
+                System.out.println("No existe.");
+            } else if () {
+
+            }
+//            System.out.println(raf.readShort());
+//            System.out.println(leeTexto());
+//            System.out.println(leeTexto());
+//            System.out.println(raf.readShort());
         }
     }
 }

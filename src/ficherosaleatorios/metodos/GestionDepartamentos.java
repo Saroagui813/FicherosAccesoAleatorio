@@ -199,4 +199,39 @@ public class GestionDepartamentos {
             posicion++;
         }
     }
+
+    public void estadisticas() throws IOException {
+        raf.seek(0);
+        int posicion = 1;
+        int contadorActivos = 0;
+        int contadorEliminados = 0;
+        int contadorNoUtilizadas = 0;
+        int sumaEmpleados = 0;
+        while (calculaDesplazamiento(posicion) < raf.length()) {
+            raf.seek(calculaDesplazamiento(posicion));
+            int id = raf.readShort();
+            if (posicion == id) {
+                contadorActivos++;
+                raf.skipBytes(TAMANO_REGISTRO - BYTES_NUM_DEP_Y_EMP - BYTES_NUM_DEP_Y_EMP);
+                sumaEmpleados += raf.readShort();
+            } else if (id == -1) {
+                contadorEliminados++;
+            } else if (id == 0) {
+                contadorNoUtilizadas++;
+            }
+            posicion++;
+        }
+        double porcentaje;
+        if (contadorNoUtilizadas + contadorEliminados != 0 ) {
+            porcentaje = (double) contadorActivos / (contadorNoUtilizadas + contadorEliminados) * 100;
+        } else {
+            porcentaje = 0;
+        }
+        System.out.println("Longitud fichero en bytes: " + raf.length());
+        System.out.println("Hay " + contadorActivos + " departamentos activos.");
+        System.out.println("Hay " + contadorEliminados + " departamentos eliminados.");
+        System.out.println("Hay " + contadorNoUtilizadas + " departamentos sin utilizar.");
+        System.out.println("Hay " + sumaEmpleados + " empleados en total.");
+        System.out.println("El " + porcentaje + "% de los departamentos están ocupados.");
+    }
 }

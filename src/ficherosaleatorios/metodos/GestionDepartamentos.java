@@ -177,22 +177,26 @@ public class GestionDepartamentos {
     }
 
     public void inspeccionFisica() throws IOException {
-        int id = 0;
-        while (raf.getFilePointer() < raf.length()) {
-            raf.seek(calculaDesplazamiento(id++));
-            System.out.println("Posición: " + raf.getFilePointer());
-            System.out.println("Desplazamiento: " + calculaDesplazamiento(id));
-            System.out.println("Id según posición: " + id);
-            System.out.println("Id almacenamiento: " + id);
-            if (!existeDepartamento(id)) {
-                System.out.println("No existe.");
-            } else if () {
-
+        int posicion = 1;
+        while (calculaDesplazamiento(posicion) < raf.length()) {
+            raf.seek(calculaDesplazamiento(posicion));
+            int id = raf.readShort();
+            String estado;
+            if (id == posicion) {
+                estado = "Activa";
+            } else if (id == 0) {
+                estado = "Nunca utilizada";
+            } else if (id == -1) {
+                estado = "Eliminada";
+            } else {
+                estado = "Anómala";
             }
-//            System.out.println(raf.readShort());
-//            System.out.println(leeTexto());
-//            System.out.println(leeTexto());
-//            System.out.println(raf.readShort());
+            System.out.println("Posición: " + posicion);
+            System.out.println("Desplazamiento: " + calculaDesplazamiento(posicion));
+            System.out.println("Id según posición: " + posicion);
+            System.out.println("Id almacenamiento: " + id);
+            System.out.println("Estado: " + estado);
+            posicion++;
         }
     }
 }

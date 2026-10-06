@@ -32,6 +32,14 @@ public class GestionDepartamentos {
         return sb.toString();
     }
 
+    private static String quinceAsteriscos() {
+        StringBuilder sb = new StringBuilder();
+        while (sb.length() < LONGITUD_MAXIMA) {
+            sb.append('*');
+        }
+        return sb.toString();
+    }
+
     public void escribirPosicionesNoUtilizadas() throws IOException {
         raf.writeShort(0);
         raf.writeChars(quinceGuiones());
@@ -125,6 +133,20 @@ public class GestionDepartamentos {
             }
             raf.seek(calculaDesplazamiento(numeroDep));
             escribeRegistro(numeroDep, nombreDep, localidad, numeroEmp);
+        }
+    }
+
+    public void eliminaDepartamento(short numeroDep) throws IOException {
+        if (numeroDep < 1) {
+            System.out.println("El número de departamento no puede ser menor que 1.");
+        } else if (!existeDepartamento(numeroDep)) {
+            System.out.println("El departamento " + numeroDep + " no existe.");
+        } else {
+            raf.seek(calculaDesplazamiento(numeroDep));
+            raf.writeShort(-1);
+            raf.writeChars(quinceAsteriscos());
+            raf.writeChars(quinceAsteriscos());
+            raf.writeShort(-1);
         }
     }
 }

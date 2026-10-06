@@ -149,4 +149,23 @@ public class GestionDepartamentos {
             raf.writeShort(-1);
         }
     }
+
+    public void listadoDepartamentos() throws IOException {
+        raf.seek(0);
+        int contador = 0;
+        while (raf.getFilePointer() < raf.length()) {
+            short numDep = raf.readShort();
+            if (numDep > 0) {
+                consultaDepartamento(numDep);
+                contador++;
+            } else {
+                raf.skipBytes(TAMANO_REGISTRO - 2);
+            }
+        }
+        if (contador == 0) {
+            System.out.println("No hay departamentos.");
+        } else {
+            System.out.println("Contador de departamentos: " + contador);
+        }
+    }
 }

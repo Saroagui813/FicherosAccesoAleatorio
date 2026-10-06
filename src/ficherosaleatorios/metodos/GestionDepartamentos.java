@@ -117,9 +117,13 @@ public class GestionDepartamentos {
         } else if (existeDepartamento(numeroDep)) {
             System.out.println("El departamento " + numeroDep + " ya existe.");
         } else {
-
-
-            raf.seek();
+            if (calculaDesplazamiento(numeroDep) > raf.length()) {
+                raf.seek(raf.length());
+                while (raf.getFilePointer() < calculaDesplazamiento(numeroDep)) {
+                    escribirPosicionesNoUtilizadas();
+                }
+            }
+            raf.seek(calculaDesplazamiento(numeroDep));
             escribeRegistro(numeroDep, nombreDep, localidad, numeroEmp);
         }
     }

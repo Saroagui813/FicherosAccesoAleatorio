@@ -12,7 +12,7 @@ public class GestionDepartamentos {
     public RandomAccessFile raf;
 
     public GestionDepartamentos() throws IOException {
-        raf = new RandomAccessFile("AleatorioDepart.dat", "rw");
+        raf = new RandomAccessFile("ficheros/AleatorioDepart.dat", "rw");
     }
 
     private static String rellenaTexto(String texto) {
@@ -76,15 +76,23 @@ public class GestionDepartamentos {
         return new String(texto).trim();
     }
 
+    private String leeTextoCompleto() throws IOException {
+        char[] texto = new char[LONGITUD_MAXIMA];
+        for (int i = 0; i < texto.length; i++) {
+            texto[i] = raf.readChar();
+        }
+        return new String(texto);
+    }
+
     public void consultaDepartamento(int numero) throws IOException {
         if (!existeDepartamento(numero)) {
             System.out.println("El departamento " + numero + " no existe.");
         } else {
             raf.seek(calculaDesplazamiento(numero));
-            System.out.println(raf.readShort());
-            System.out.println(leeTexto());
-            System.out.println(leeTexto());
-            System.out.println(raf.readShort());
+            System.out.println("Id: " + raf.readShort());
+            System.out.println("Departamento: " + leeTexto());
+            System.out.println("Localidad: " + leeTexto());
+            System.out.println("Número empleados: " + raf.readShort());
         }
     }
 
@@ -196,6 +204,9 @@ public class GestionDepartamentos {
             System.out.println("Id según posición: " + posicion);
             System.out.println("Id almacenamiento: " + id);
             System.out.println("Estado: " + estado);
+            if (calculaDesplazamiento(posicion) < (raf.length() - TAMANO_REGISTRO)) {
+                System.out.println("-");
+            }
             posicion++;
         }
     }
@@ -232,6 +243,36 @@ public class GestionDepartamentos {
         System.out.println("Hay " + contadorEliminados + " departamentos eliminados.");
         System.out.println("Hay " + contadorNoUtilizadas + " departamentos sin utilizar.");
         System.out.println("Hay " + sumaEmpleados + " empleados en total.");
-        System.out.println("El " + porcentaje + "% de los departamentos están ocupados.");
+        System.out.println("El " + porcentaje + "% de los departamentos sin utilizar están ocupados.");
+    }
+
+    public void integridad() throws IOException {
+        long longitud = raf.length();
+        long numRegistros = longitud / TAMANO_REGISTRO;
+        boolean hayAnomalia = longitud % TAMANO_REGISTRO != 0;
+        if (hayAnomalia) {
+            System.out.println("La longitud fichero no es múltiplo de 64.");
+        }
+        for (int i = 0; i < numRegistros; i++) {
+            int posicion = i + 1;
+            long desplazamiento = calculaDesplazamiento(posicion);
+            raf.seek(desplazamiento);
+            short id = raf.readShort();
+            String nombre = leeTextoCompleto();
+            String localidad = leeTextoCompleto();
+            short empleados = raf.readShort();
+
+            boolean activa = (id == posicion) && !nombre.trim().isEmpty() && !localidad.trim().isEmpty() && (empleados >= 0);
+            boolean nuncaUtilizada = (id == 0) && nombre.equals(quinceGuiones()) && localidad.equals(quinceGuiones()) && (empleados == 0);
+            boolean eliminado = (id == -1)  && nombre.equals(quinceAsteriscos()) && localidad.equals(quinceAsteriscos()) && (empleados == -1);
+
+            if (!activa && !nuncaUtilizada && !eliminado) {
+                System.out.println("Hay un registro con anomalía en el byte " + desplazamiento);
+                hayAnomalia = true;
+            }
+        }
+        if (!hayAnomalia) {
+            System.out.println("No hay anomalías en el fichero.");
+        }
     }
 }
